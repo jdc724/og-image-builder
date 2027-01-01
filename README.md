@@ -7,12 +7,13 @@ Generate branded Open Graph sharing images, the pictures people see when someone
 
 **[Open the image builder](https://jdc724.github.io/og-image-builder/)** or read the [guide](https://jdc724.github.io/og-image-builder/guide/).
 
-![The editor. A sharing image about quitting smoking is above eight layouts to choose from, with fields for its words beside it.](assets/img/screenshot-editor.png)
+![The editor. A sharing image about quitting smoking is above twelve layouts to choose from, with fields for its words beside it.](assets/img/screenshot-editor.png)
 
 ## What it does
 
 - **Keeps everything on brand.** Set your logo, colors and font once. Share them with coworkers as a file.
-- **Fits the page.** Eight layouts cover programs, events, reports, quotes, articles, stories and home pages.
+- **Gives you range.** Choose from 12 layouts, 17 backgrounds, 16 color sets and 11 fonts. Highlight words, blend colors, tint photos, or shuffle the look until you like one.
+- **Wears your brand.** The site takes on your colors and background as you work.
 - **Makes hundreds at once.** Paste a spreadsheet of pages to get a zip of images and a spreadsheet of meta tags.
 - **Checks the image.** It finds words that don't fit, low contrast, missing alt text and files too large for some apps. Contrast over photos is measured from the picture itself.
 - **Finishes the job.** Copy the meta tags with alt text included, and see how the image looks when it's trimmed.
@@ -51,6 +52,8 @@ npm run links      # outside links in the guide
 index.html             The app
 assets/js/data.js      Layouts, backgrounds, fonts, color sets and examples
 assets/js/card.js      Draws the image and measures contrast
+assets/js/pattern.js   Draws the backgrounds
+assets/js/theme.js     Remembers the site's colors between visits
 assets/js/share.js     Alt text, meta tags and checks
 assets/js/batch.js     Spreadsheet reading and zip files
 assets/js/store.js     Saving in the browser
@@ -60,7 +63,7 @@ guide/                 Generated page
 site.json              Site address and last-updated date
 ```
 
-`npm test` draws every layout on every background with short, long, accented, right-to-left and unspaced words. It fails if words overlap or come too close to the edge.
+`npm test` draws every layout on every background with short, long, accented, right-to-left and unspaced words. It also rearranges the backgrounds and highlights words. It fails if words overlap or come too close to the edge.
 
 ## Accessibility
 
@@ -76,4 +79,4 @@ Images, photos and your brand are saved in the browser's storage. They aren't se
 
 The code and guide are under the [MIT License](LICENSE). Images you make are yours, with no credit needed.
 
-The fonts are Public Sans, Atkinson Hyperlegible Next, Archivo, Nunito Sans, Source Serif 4 and Bitter, under the [SIL Open Font License](assets/fonts/OFL.txt). The photo of John Corbin isn't covered by the MIT License. This is a companion to the [Public Health Skill Tree](https://github.com/jdc724/public-health-skill-tree). It is an independent project, not affiliated with or endorsed by the companies it mentions.
+The fonts are Public Sans, Atkinson Hyperlegible Next, Archivo, Nunito Sans, Source Serif 4, Bitter, Unbounded, Fraunces, Space Grotesk, Lexend and Oswald, under the [SIL Open Font License](assets/fonts/OFL.txt). The photo of John Corbin isn't covered by the MIT License. This is a companion to the [Public Health Skill Tree](https://github.com/jdc724/public-health-skill-tree). It is an independent project, not affiliated with or endorsed by the companies it mentions.

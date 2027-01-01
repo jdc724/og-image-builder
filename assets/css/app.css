@@ -1,14 +1,18 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#fff, #17100f);
-  --ink: light-dark(#241517, #faf0ee);
-  --mut: light-dark(#6a5153, #cdb6b4);
-  --line: light-dark(#e6d9d7, #47312f);
-  --edge: light-dark(#8c7072, #a98d8b);
-  --soft: light-dark(#faf3f1, #271a19);
-  --acc: light-dark(#8a1f3a, #ffb3bf);
-  --onacc: light-dark(#fff, #3a0a16);
-  --stage: #471826;
+  --bg: light-dark(#fff, #131112);
+  --ink: light-dark(#1b1819, #f6f3f3);
+  --mut: light-dark(#5a5557, #cdc6c8);
+  --line: light-dark(#e3dfe0, #3d3839);
+  --edge: light-dark(#827a7d, #a39a9d);
+  --soft: color-mix(in srgb, var(--acc) 6%, var(--bg));
+  /* app.js replaces these four with colors from the brand */
+  --acc: light-dark(#99190f, #ffaea3);
+  --stage: #4f110c;
+  --pop: #ffe08a;
+  --art: url('../img/art.png');
+  --onacc: light-dark(#fff, #16100f);
+  --loud: 'Unbounded', 'Public Sans', system-ui, sans-serif;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -40,13 +44,14 @@ ol {
 }
 h1,
 h2 {
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-family: var(--loud);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 h2 {
-  font-size: clamp(28px, 3.4vw, 38px);
-  font-weight: 800;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
 }
 h3 {
   font-size: 18px;
@@ -83,6 +88,9 @@ button {
   font-weight: 600;
 }
 button.go {
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-weight: 700;
   background: var(--acc);
   color: var(--onacc);
   border-color: var(--acc);
@@ -149,14 +157,24 @@ header {
   flex-wrap: wrap;
   gap: 4px 20px;
   align-items: center;
-  padding: 8px clamp(16px, 2.5vw, 32px);
-  border-bottom: 1px solid var(--line);
+  padding: 10px clamp(16px, 2.5vw, 32px);
+  background: var(--stage);
+  color: #fff;
+}
+/* everything on the dark color uses white for links and focus */
+header,
+.stage,
+.band,
+.hero {
+  --acc: #fff;
 }
 .brand {
-  font-weight: 800;
-  font-size: 18px;
+  font-family: var(--loud);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.03em;
   margin-inline-end: auto;
-  color: var(--ink);
+  color: inherit;
   text-decoration: none;
 }
 header nav ul,
@@ -170,7 +188,7 @@ footer nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--ink);
+  color: inherit;
   text-decoration: none;
   font-weight: 600;
   border-bottom: 3px solid transparent;
@@ -180,7 +198,7 @@ header nav a:hover {
   text-decoration: underline;
 }
 header nav a[aria-current] {
-  border-bottom-color: var(--acc);
+  border-bottom-color: var(--pop);
 }
 
 main:focus {
@@ -235,40 +253,83 @@ button:disabled {
 /* ---------- editor ---------- */
 #v-edit {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  background: var(--stage);
 }
 .stage {
-  background: var(--stage);
+  background: var(--stage) var(--art) center / cover;
   color: #fff;
-  padding: clamp(16px, 2vw, 28px) clamp(16px, 2.5vw, 32px) 24px;
+  padding: clamp(12px, 1.6vw, 24px) clamp(16px, 2.5vw, 40px) 24px;
   position: sticky;
   top: 0;
   align-self: start;
   min-height: 100vh;
-  --acc: #fff;
 }
 .stage h1 {
-  font-size: clamp(26px, 3vw, 38px);
-  font-weight: 800;
-  margin-bottom: 18px;
+  font-size: clamp(24px, 2.7vw, 42px);
+  margin-bottom: 20px;
 }
 .frame {
-  max-width: calc((100vh - 390px) * 1.905);
+  max-width: calc((100vh - 400px) * 1.905);
   min-width: min(100%, 420px);
+}
+.view {
+  position: relative;
 }
 canvas {
   display: block;
   width: 100%;
   height: auto;
 }
-.frame canvas {
-  box-shadow: 0 12px 36px #0005;
+.view canvas {
+  border-radius: 6px;
 }
-.layouts {
+#card {
+  box-shadow:
+    0 0 0 1px #ffffff2e,
+    0 30px 60px -12px #000a;
+}
+#ghost {
+  position: absolute;
+  inset: 0;
+}
+.stage button {
+  background: #fff;
+  border-color: #fff;
+  color: #1b1819;
+  border-radius: 999px;
+  padding: 8px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.stage button#shuffle {
+  background: var(--pop);
+  border-color: var(--pop);
+}
+.stage button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stage svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stage button:hover svg {
+  transform: rotate(180deg);
+}
+.stage button svg {
+  transition: transform 0.4s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.tries {
+  position: relative;
   margin-top: 20px;
 }
-.layouts legend {
-  font-size: 16px;
+.layouts {
+  margin-top: 18px;
 }
 /* a floated legend takes the background of its fieldset */
 .layouts legend {
@@ -278,8 +339,8 @@ canvas {
 .layouts > div {
   clear: both;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px 14px;
 }
 .layouts label {
   position: relative;
@@ -289,21 +350,18 @@ canvas {
   line-height: 1.3;
 }
 .layouts canvas {
-  margin-bottom: 6px;
-  outline: 2px solid #ffffff4d;
-  outline-offset: 2px;
+  margin-bottom: 7px;
+  outline: 1px solid #ffffff66;
   aspect-ratio: 1200 / 630;
+  border-radius: 3px;
+  transition: transform 0.2s;
 }
-.layouts b,
-.layouts small {
+.layouts b {
   display: block;
 }
-.layouts small {
-  font-size: 13px;
-  color: #f0d9dc;
-}
 .layouts input,
-.chips input {
+.chips input,
+.tiles input {
   position: absolute;
   opacity: 0;
   inset: 0;
@@ -311,12 +369,14 @@ canvas {
   height: 100%;
   margin: 0;
   cursor: pointer;
+  z-index: 1;
 }
-.layouts label:hover canvas {
-  outline-color: #fff;
+.layouts label:hover canvas,
+.tiles label:hover canvas {
+  transform: translateY(-3px);
 }
 .layouts input:checked ~ canvas {
-  outline: 4px solid #fff;
+  outline: 4px solid var(--pop);
 }
 .layouts input:checked ~ b {
   text-decoration: underline;
@@ -325,23 +385,64 @@ canvas {
 }
 .layouts label:focus-within {
   outline: 3px solid #fff;
-  outline-offset: 7px;
-  border-radius: 2px;
+  outline-offset: 6px;
+  border-radius: 3px;
+}
+#layout-use {
+  margin-top: 12px;
+  font-size: 15px;
 }
 .panel {
-  padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 44px) 56px;
+  background: var(--bg);
+  border-radius: 28px 0 0;
+  padding: clamp(24px, 3vw, 40px) clamp(16px, 3vw, 48px) 56px;
 }
 .panel section + section {
   margin-top: 36px;
   padding-top: 32px;
   border-top: 1px solid var(--line);
 }
+.mark {
+  margin-top: 16px;
+}
+/* pictures to choose from */
+.tiles > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 14px 12px;
+  margin-bottom: 14px;
+}
+.tiles label {
+  position: relative;
+  font-size: 14px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.tiles canvas {
+  border-radius: 8px;
+  outline: 1px solid var(--edge);
+  margin-bottom: 7px;
+  transition: transform 0.2s;
+}
+.tiles input:checked ~ canvas {
+  outline: 4px solid var(--acc);
+}
+.tiles label:has(:checked) {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.tiles label:focus-within {
+  outline: 3px solid var(--acc);
+  outline-offset: 7px;
+  border-radius: 6px;
+}
 .panel section > * + *,
 .page section > * + * {
   margin-top: 14px;
 }
 .panel h2 {
-  font-size: 24px;
+  font-size: 21px;
 }
 .fields {
   display: grid;
@@ -532,11 +633,21 @@ pre {
 .page {
   max-width: 1180px;
   margin: auto;
-  padding: clamp(24px, 4vw, 56px) clamp(16px, 4vw, 40px) 64px;
+  padding: 0 clamp(16px, 4vw, 40px) 64px;
+}
+/* a band of the brand's color across the whole window */
+.band {
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(32px, 7vw, 96px) max(clamp(16px, 4vw, 40px), calc(50vw - 550px));
+  background: var(--stage) var(--art) center / cover;
+  color: #fff;
+}
+.band > * + * {
+  margin-top: 18px;
 }
 .page h1 {
-  font-size: clamp(32px, 5vw, 48px);
-  font-weight: 800;
+  font-size: clamp(30px, 5.6vw, 64px);
+  max-width: 18ch;
 }
 .page > * + * {
   margin-top: 18px;
@@ -551,8 +662,8 @@ pre {
   margin-top: 48px;
 }
 .lead {
-  font-size: 18px;
-  max-width: 60ch;
+  font-size: clamp(18px, 1.7vw, 21px);
+  max-width: 52ch;
 }
 .brand-grid {
   display: grid;
@@ -605,6 +716,28 @@ input[type='color'] {
 .sets i span:first-child {
   flex: 3;
 }
+/* the same sets, small enough to try one after another */
+.quick {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 8px;
+}
+.quick button {
+  padding: 0;
+  min-height: 44px;
+  position: relative;
+}
+.quick button > span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.quick [aria-pressed='true'] {
+  outline: 4px solid var(--acc);
+  outline-offset: 2px;
+}
+.quick [aria-pressed='true']:focus-visible {
+  outline-style: double;
+  outline-width: 7px;
+}
 .fonts > div {
   border-bottom: 1px solid var(--line);
 }
@@ -646,6 +779,17 @@ input[type='color'] {
 }
 .gallery li > canvas {
   outline: 1px solid var(--line);
+  border-radius: 6px;
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.gallery li:hover > canvas {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 30px -14px #0008;
+}
+.samples canvas {
+  border-radius: 6px;
 }
 .gallery b {
   display: block;
@@ -666,6 +810,9 @@ progress {
   .brand-grid {
     display: block;
   }
+  .panel {
+    border-radius: 0;
+  }
   .stage,
   .samples {
     position: static;
@@ -681,35 +828,36 @@ progress {
 }
 @media (max-width: 560px) {
   .layouts > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 /* On a phone the image stays in view while you type. */
 @media (max-width: 959px) and (min-height: 600px) {
   .stage {
     display: contents;
-    color: var(--ink);
-    --acc: inherit;
   }
-  .stage h1,
-  .layouts {
-    background: var(--stage);
+  .stage > :not(.frame) {
     color: #fff;
     margin: 0;
-    padding: 16px;
+    padding: 12px 16px;
+  }
+  #layout-use {
+    padding-bottom: 24px;
   }
   .frame {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: 3;
     max-width: none;
+    min-width: 0;
     background: var(--stage);
     padding: 8px 16px;
   }
-  .frame canvas {
-    width: auto;
-    max-width: 100%;
-    max-height: 30vh;
+  #card {
+    box-shadow: 0 0 0 1px #ffffff2e;
+  }
+  .view {
+    max-width: calc(30vh * 1.905);
     margin: auto;
   }
   html:has(#v-edit:not([hidden])) {

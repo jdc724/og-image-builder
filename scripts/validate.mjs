@@ -4,7 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPages, toCsv, zip } from '../assets/js/batch.js';
-import { colorsOf, dateParts } from '../assets/js/card.js';
+import { colorsOf, dateParts, findMark } from '../assets/js/card.js';
 import { contrast, readHex } from '../assets/js/color.js';
 import { BRAND, DESIGN, EXAMPLES, FIELDS, LAYOUTS, PALETTES, PATTERNS, SCHEMES } from '../assets/js/data.js';
 import { metaTags, pageOf, slug, suggestAlt } from '../assets/js/share.js';
@@ -16,14 +16,18 @@ assert.ok(Math.abs(contrast('#000000', '#ffffff') - 21) < 1e-9);
 assert.equal(contrast('#777777', '#ffffff').toFixed(2), '4.48');
 assert.equal(readHex('ABC'), '#aabbcc');
 assert.equal(readHex('#12'), null);
-for (const [name, bg, ink, accent] of PALETTES)
+assert.equal(new Set(PALETTES.map((p) => p[0])).size, PALETTES.length);
+for (const [name, bg, ink, accent, extra] of PALETTES) {
+  assert.equal(readHex(extra), extra, name);
   assert.ok(contrast(bg, ink) >= 4.5 && contrast(bg, accent) >= 4.5, `${name}: words are hard to read`);
+}
 let seed = 7;
 const color = () => `#${((seed = (seed * 48271) % 2147483647) % 0x1000000).toString(16).padStart(6, '0')}`;
 for (let i = 0; i < 3000; i++) {
-  const brand = { ...BRAND, bg: color(), ink: color(), accent: color() };
+  const brand = { ...BRAND, bg: color(), ink: color(), accent: color(), extra: color() };
   for (const [scheme] of SCHEMES) {
-    const c = colorsOf(brand, scheme);
+    const c = colorsOf(brand, scheme, true);
+    assert.ok(contrast(c.ink, c.end) >= 4.5 && contrast(c.label, c.end) >= 4.5, 'blended background');
     assert.ok(
       contrast(c.ink, c.bg) >= 4.5 && contrast(c.label, c.bg) >= 4.5,
       JSON.stringify({ brand, scheme }),
@@ -44,6 +48,14 @@ assert.deepEqual(
 );
 
 // words
+assert.deepEqual(
+  [...findMark(['Help to quit, on', 'your schedule'], 'On your')],
+  [
+    [0, [14, 16]],
+    [1, [0, 4]],
+  ],
+);
+assert.equal(findMark(['Help'], 'nope').size, 0);
 const event = { ...DESIGN, ...EXAMPLES.find(([, d]) => d.layout === 'event')[1] };
 assert.equal(dateParts('2027-03-18').weekday, 'Thursday');
 assert.equal(dateParts('soon'), null);
@@ -59,6 +71,7 @@ assert.match(tags, /og:title" content="Salt &amp; &quot;sugar&quot; &lt;b&gt;"/)
 assert.match(tags, /og:image" content="https:\/\/example\.org\/images\/salt-sugar-b\.png"/);
 
 // lists
+assert.equal(readPages('title,list\nCool,One; Two').pages[0].points, 'One\nTwo');
 assert.deepEqual(readPages('title,text\n"Flu, and ""you""","Line one\nline two"\n\n').pages, [
   { title: 'Flu, and "you"', text: 'Line one\nline two' },
 ]);

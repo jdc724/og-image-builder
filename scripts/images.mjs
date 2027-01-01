@@ -18,15 +18,24 @@ await page.waitForSelector('html[data-ready]');
 const card = await page.evaluate(async () => {
   const { draw } = await import('./assets/js/card.js');
   const { BRAND, DESIGN } = await import('./assets/js/data.js');
-  await document.fonts.load('800 90px "Public Sans"');
+  await document.fonts.load('700 90px "Unbounded"');
   const canvas = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
   draw(
     canvas.getContext('2d'),
-    { ...DESIGN, title: 'OG Image Builder', text: 'Branded sharing images for every page on your website' },
-    { ...BRAND, name: '', bg: '#471826', accent: '#ff9c8a' },
+    {
+      ...DESIGN,
+      title: 'OG Image Builder',
+      pattern: 'hills',
+      blend: true,
+      text: 'Branded sharing images for every page on your website',
+    },
+    { ...BRAND, name: '', font: 'unbounded' },
   );
   return canvas.toDataURL('image/png').split(',')[1];
 });
+// the artwork behind the headings, for pages that open before any brand is chosen
+const art = await page.evaluate(() => JSON.parse(localStorage.getItem('og-image-builder-theme'))['--art']);
+writeFileSync(`${IMG}art.png`, Buffer.from(art.split(',')[1].replace(/\)$/, ''), 'base64'));
 writeFileSync(`${IMG}social-card.png`, Buffer.from(card, 'base64'));
 
 await page.click('header a[href="#brand"]');
@@ -54,7 +63,7 @@ await page.screenshot({ path: `${IMG}screenshot-many.png` });
 
 const icon = await browser.newPage({ viewport: { width: 180, height: 180 } });
 await icon.setContent(
-  `<style>body{margin:0;background:#471826}svg{display:block;width:180px}</style>${readFileSync(`${IMG}favicon.svg`, 'utf8')}`,
+  `<style>body{margin:0;background:#4f110c}svg{display:block;width:180px}</style>${readFileSync(`${IMG}favicon.svg`, 'utf8')}`,
 );
 await icon.screenshot({ path: `${IMG}apple-touch-icon.png` });
 await browser.close();

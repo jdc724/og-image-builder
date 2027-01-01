@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright';
-import { LAYOUTS, PATTERNS } from '../assets/js/data.js';
+import { LAYOUTS, PALETTES, PATTERNS } from '../assets/js/data.js';
 import { serve } from './serve.mjs';
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
@@ -116,14 +116,46 @@ try {
   await page.selectOption('#f-size', '1');
   await page.selectOption('#f-format', 'auto');
 
+  /* trying looks: every change can be undone, and the site takes on the brand's colors */
+  const card = () => page.evaluate(() => document.querySelector('#card').toDataURL());
+  const stage = () => page.evaluate(() => document.documentElement.style.getPropertyValue('--stage'));
+  const settled = () => page.waitForTimeout(250);
+  await settled();
+  const [first, firstStage] = [await card(), await stage()];
+  await page.click('#shuffle');
+  await settled();
+  assert.notEqual(await card(), first, 'shuffle changes the image');
+  await page.click('#quick [data-set="2"]');
+  await settled();
+  assert.notEqual(await stage(), firstStage, 'the site changes color with the brand');
+  assert.equal(await page.getAttribute('#quick [data-set="2"]', 'aria-pressed'), 'true');
+  await page.click('#undo');
+  await page.click('#undo');
+  await settled();
+  assert.equal(await card(), first, 'undo brings back the first look');
+  assert.equal(await stage(), firstStage, 'undo brings back the colors');
+  assert.ok(await page.isHidden('#undo'));
+  await page.fill('#f-mark', 'shots');
+  for (const style of ['block', 'line', 'color']) {
+    const before = await card();
+    await page.evaluate((v) => document.querySelector(`input[name=markStyle][value=${v}]`).click(), style);
+    await settled();
+    assert.notEqual(await card(), before, `${style} highlight shows`);
+  }
+  await page.fill('#f-mark', 'missing');
+  await page.waitForFunction(() =>
+    /nothing is highlighted/.test(document.querySelector('#checks').textContent),
+  );
+  await page.fill('#f-mark', '');
+
   /* layouts by keyboard, and work that survives a reload */
   await page.focus('input[name=layout]:checked');
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.inputValue('input[name=layout]:checked'), 'home');
+  assert.equal(await page.inputValue('input[name=layout]:checked'), 'poster');
   await page.waitForTimeout(700);
   await page.reload();
   await page.waitForSelector('html[data-ready]');
-  assert.equal(await page.inputValue('input[name=layout]:checked'), 'home', 'the layout is saved');
+  assert.equal(await page.inputValue('input[name=layout]:checked'), 'poster', 'the layout is saved');
   assert.equal(await page.inputValue('#f-title'), 'Flu shots', 'the words are saved');
 
   /* photos: contrast is measured from the picture */
@@ -176,7 +208,10 @@ try {
   });
   await page.waitForSelector('input[name=font][value=custom]:checked');
   const file = await download(page, '#brand-save');
-  await page.click('[data-set="1"]');
+  await page.click('#sets [data-set="1"]');
+  await page.click('#sets [data-set="mine"]');
+  assert.equal(await page.inputValue('#c-bg'), '#ffcc00', 'colors made by hand can be brought back');
+  await page.click('#sets [data-set="1"]');
   await page.click('#logo-off');
   await page.setInputFiles('#brand-open', {
     name: file.name,
@@ -227,7 +262,7 @@ try {
   await page.click('header a[href="#saved"]');
   await page.waitForSelector('#saved li');
   const before = await page.locator('#saved li').count();
-  await page.click('[data-example="1"]');
+  await page.click('[data-example="3"]');
   await page.waitForFunction(() => document.activeElement.id === 'h-edit');
   assert.equal(await page.inputValue('#f-date'), '2027-03-18');
   await page.click('header a[href="#saved"]');
@@ -285,8 +320,19 @@ try {
                 name: words,
                 role: words,
                 date: '2027-09-29',
+                points: `${words}
+${words}
+${words}
+${words}`,
+                mark: words.slice(0, 9),
+                markStyle: ['color', 'block', 'line'][words.length % 3],
+                blend: words.length % 2 > 0,
+                seed: assets.logo ? words.length + 5 : 0,
               };
-              const { boxes } = draw(ctx, d, { ...BRAND, name: words, tile: true }, assets, { scale: 0.5 });
+              const { boxes: all } = draw(ctx, d, { ...BRAND, name: words, tile: true }, assets, {
+                scale: 0.5,
+              });
+              const boxes = all.filter((b) => b.name !== 'highlight');
               const at = `${layout}, ${pattern}, ${words.slice(0, 12)}, ${assets.logo ? 'pictures' : 'plain'}`;
               for (const b of boxes)
                 if (b.x < 30 || b.y < 30 || b.x + b.w > W - 30 || b.y + b.h > H - 30)
@@ -332,6 +378,12 @@ try {
       await view.waitForTimeout(400);
       await audit(view, `${id} layout at ${width}px`);
     }
+    // the site takes on each color set, so each one has to be readable
+    for (const i of PALETTES.keys()) {
+      await view.evaluate((n) => document.querySelector(`#quick [data-set="${n}"]`).click(), i);
+      await view.waitForTimeout(150);
+      await audit(view, `${PALETTES[i][0]} colors at ${width}px`);
+    }
     await view.goto(`${url}#saved`);
     await view.click('#saved [data-do=delete]');
     await audit(view, `delete dialog at ${width}px`);
@@ -341,7 +393,7 @@ try {
     [],
   );
   console.log(
-    `Features work, ${LAYOUTS.length} layouts hold up with hard content, and no view has automated accessibility violations at three widths.`,
+    `Features work, ${LAYOUTS.length} layouts hold up with hard content, and no view or color set has automated accessibility violations at three widths.`,
   );
 } finally {
   await browser.close();

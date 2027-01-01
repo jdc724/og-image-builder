@@ -18,7 +18,7 @@ const longDate = new Date(`${UPDATED}T12:00:00Z`).toLocaleDateString('en-US', {
 const seo = ({ title, description, path, base, data }) => `<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}${path}">
-<meta name="theme-color" content="#471826">
+<meta name="theme-color" content="#4f110c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${NAME}">
 <meta property="og:title" content="${esc(title)}">
@@ -141,6 +141,7 @@ ${seo({
 <link rel="stylesheet" href="../assets/css/fonts.css">
 <link rel="stylesheet" href="../assets/css/app.css">
 <link rel="stylesheet" href="../assets/css/pages.css">
+<script src="../assets/js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>

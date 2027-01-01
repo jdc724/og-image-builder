@@ -1,5 +1,5 @@
 // Words that go with an image: alt text, meta tags, file names and checks. Nothing here touches the page.
-import { bareQuote, dateParts, layoutOf } from './card.js';
+import { bareQuote, dateParts, findMark, layoutOf } from './card.js';
 
 const clean = (s) =>
   String(s ?? '')
@@ -34,6 +34,15 @@ export function suggestAlt(d, brand) {
       stop(get('label')),
       stop(get('title')),
       stop([when, get('text')].filter(Boolean).join(', ')),
+      stop(
+        has.has('points')
+          ? String(d.points ?? '')
+              .split('\n')
+              .map(clean)
+              .filter(Boolean)
+              .join('; ')
+          : '',
+      ),
       stop(by && `By ${by}`),
     ];
   }
@@ -113,6 +122,9 @@ export function check(d, brand, report, { bytes = 0, hasPhoto = false, extension
       `Make the words easier to read. Their contrast with the photo drops to ${report.lowest.toFixed(1)} to 1, and WCAG asks for at least 4.5 to 1. Add shade or move the photo.`,
       'shade',
     );
+  if (d.layout === 'list' && !clean(d.points)) fix('Add at least one item to the list.', 'points');
+  if (clean(d.mark) && clean(d.title) && !findMark([clean(d.title)], d.mark).size)
+    tip(`The title doesn’t include “${clean(d.mark)}”, so nothing is highlighted.`, 'mark');
   if (!page.alt) fix('Describe the image in the alt text.', 'alt');
   if (page.alt.length > 420)
     fix(`Shorten the alt text. X allows 420 characters, and this has ${page.alt.length}.`, 'alt');

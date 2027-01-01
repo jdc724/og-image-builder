@@ -89,8 +89,10 @@ export const GUIDE = `
 <thead><tr><th scope="col">Column</th><th scope="col">What it holds</th></tr></thead>
 <tbody>
 <tr><th scope="row">title</th><td>The main words, or the quote</td></tr>
+<tr><th scope="row">mark</th><td>Words from the title to highlight</td></tr>
 <tr><th scope="row">label</th><td>The small line above the title</td></tr>
 <tr><th scope="row">text</th><td>The supporting line, or an event’s time and place</td></tr>
+<tr><th scope="row">points</th><td>Items for the Checklist layout, with a semicolon between them</td></tr>
 <tr><th scope="row">figure</th><td>The number, for the Big number layout</td></tr>
 <tr><th scope="row">name, role</th><td>The author or speaker</td></tr>
 <tr><th scope="row">date</th><td>An event date, like 2027-03-18 or 3/18/2027</td></tr>

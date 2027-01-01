@@ -18,6 +18,21 @@ Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-font
 Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
 with Reserved Font Name "Bitter Pro".
 
+== unbounded ==
+Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+
+== fraunces ==
+Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+
+== space-grotesk ==
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+== lexend ==
+Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.
+
+== oswald ==
+Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 -----------------------------------------------------------
 

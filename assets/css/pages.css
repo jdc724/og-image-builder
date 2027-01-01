@@ -1,8 +1,8 @@
 /* the guide and the not-found page; loads after app.css */
 .hero {
-  background: var(--stage);
+  background: var(--stage) var(--art) center / cover;
   color: #fff;
-  padding: 20px var(--side) 44px;
+  padding: clamp(36px, 7vw, 88px) var(--side);
   --acc: #fff;
 }
 .hero,
@@ -10,9 +10,7 @@
   --side: max(16px, 4vw, (100% - 860px) / 2);
 }
 .hero h1 {
-  font-size: clamp(32px, 5vw, 50px);
-  font-weight: 800;
-  margin-top: 18px;
+  font-size: clamp(30px, 5.6vw, 60px);
 }
 .hero p {
   font-size: 18px;
@@ -68,7 +66,7 @@
   text-decoration: underline;
 }
 .hero .cta {
-  color: #471826;
+  color: #1b1819;
   margin-top: 20px;
 }
 .ticks {

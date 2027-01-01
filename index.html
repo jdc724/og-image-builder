@@ -7,7 +7,7 @@
 <title>OG Image Builder: Free Branded Open Graph Images</title>
 <meta name="description" content="Make branded Open Graph sharing images for one page or hundreds. Get the meta tags and alt text too. Free, private and accessible.">
 <link rel="canonical" href="https://jdc724.github.io/og-image-builder/">
-<meta name="theme-color" content="#471826">
+<meta name="theme-color" content="#4f110c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="OG Image Builder">
 <meta property="og:title" content="OG Image Builder: Free Branded Open Graph Images">
@@ -24,6 +24,7 @@
 <!-- seo:end -->
 <link rel="stylesheet" href="assets/css/fonts.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<script src="assets/js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main" id="skip">Skip to main content</a>
@@ -38,12 +39,16 @@
 
 <section id="v-edit" aria-labelledby="h-edit" hidden>
 <div class="stage">
-<h1 id="h-edit" tabindex="-1">Make a sharing image</h1>
-<div class="frame"><canvas id="card" width="1200" height="630" role="img" aria-label="Your image"></canvas></div>
+<h1 id="h-edit" tabindex="-1">Make links worth opening</h1>
+<div class="frame"><div class="view"><canvas id="card" width="1200" height="630" role="img" aria-label="Your image"></canvas><canvas id="ghost" width="1200" height="630" aria-hidden="true" hidden></canvas></div></div>
+<div class="row tries"><button type="button" id="shuffle"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4c5 0 6 12 11 12h3M3 18h4c1.800 0 3-1.500 4-3.400M13.500 8.700C14.700 7.100 16 6 18 6h3M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>Shuffle the look</button><button type="button" id="undo" hidden>Undo</button></div>
 <fieldset class="layouts"><legend>Layout</legend><div id="layouts"></div></fieldset>
+<p id="layout-use"></p>
 </div>
 <div class="panel">
-<section aria-labelledby="h-words"><h2 id="h-words">Words</h2><div id="fields" class="fields"></div></section>
+<section aria-labelledby="h-words"><h2 id="h-words">Words</h2><div id="fields" class="fields"></div>
+<div class="fields mark"><div class="f"><label for="f-mark">Words to highlight</label><input id="f-mark" autocomplete="off" maxlength="120" aria-describedby="mark-hint"><p class="hint" id="mark-hint">Type them as they appear in the title.</p></div>
+<fieldset class="chips"><legend>Highlight style</legend><div id="marks"></div></fieldset></div></section>
 
 <section aria-labelledby="h-photo" id="photo" hidden><h2 id="h-photo">Photo</h2>
 <div class="row"><label class="btn" for="f-photo"><span id="photo-pick">Choose a photo</span><input id="f-photo" type="file" accept="image/*"></label>
@@ -55,13 +60,16 @@
 <div class="f"><label for="f-zoom">Zoom</label><input id="f-zoom" type="range" min="100" max="300" step="5"></div>
 <div class="f" id="w-shade"><label for="f-shade">Shade behind the words</label><input id="f-shade" type="range" min="0" max="100"></div>
 </div>
+<fieldset class="chips" id="w-tone"><legend>Photo style</legend><div id="tones"></div></fieldset>
 <label class="tick" id="w-flip"><input id="f-flip" type="checkbox"> Put the photo on the left</label>
 </section>
 
 <section aria-labelledby="h-look"><h2 id="h-look">Look</h2>
-<fieldset class="chips"><legend>Color</legend><div id="schemes"></div></fieldset>
-<fieldset class="chips" id="w-pattern"><legend>Background</legend><div id="patterns"></div></fieldset>
-<p class="mut">Colors, logo and font come from your <a href="#brand">brand</a>.</p></section>
+<h3 id="h-quick">Color set</h3><ul class="sets quick" id="quick" aria-labelledby="h-quick"></ul>
+<fieldset class="chips"><legend>Main color</legend><div id="schemes"></div></fieldset>
+<label class="tick"><input id="f-blend" type="checkbox"> Blend the background into a second color</label>
+<fieldset class="tiles" id="w-pattern"><legend>Background</legend><div id="patterns"></div><button type="button" id="remix">Rearrange this background</button></fieldset>
+<p class="mut">The color set changes your whole brand. Add your own colors, logo and font on the <a href="#brand">Brand</a> page.</p></section>
 
 <section aria-labelledby="h-page"><h2 id="h-page">Page details</h2>
 <div class="fields">
@@ -99,8 +107,8 @@
 </section>
 
 <section class="page" id="v-brand" hidden aria-labelledby="h-brand">
-<h1 id="h-brand" tabindex="-1">Your brand</h1>
-<p class="lead">Set this once. Every image you make here uses it.</p>
+<div class="band"><h1 id="h-brand" tabindex="-1">Your brand</h1>
+<p class="lead">Set this once. Every image you make here uses it.</p></div>
 <div class="brand-grid"><div>
 <section aria-labelledby="h-id"><h2 id="h-id">Name and logo</h2><div class="fields">
 <div class="f"><label for="b-name">Organization or website name</label><input id="b-name" maxlength="80" autocomplete="organization"></div></div>
@@ -108,7 +116,7 @@
 <p class="err" id="logo-err" role="alert"></p>
 <div id="logo-options" hidden><label class="tick"><input type="checkbox" id="b-show"> Show the name beside the logo</label><label class="tick"><input type="checkbox" id="b-tile"> Put the logo on a white tile</label></div></section>
 <section aria-labelledby="h-colors"><h2 id="h-colors">Colors</h2>
-<div class="three" id="colors"></div><p class="err" id="color-err" role="alert"></p>
+<div class="two" id="colors"></div><p class="err" id="color-err" role="alert"></p>
 <p id="color-note"></p>
 <h3 id="h-sets">Or start from a set</h3><ul class="sets" id="sets" aria-labelledby="h-sets"></ul></section>
 <section aria-labelledby="h-font"><h2 id="h-font">Font</h2><fieldset class="fonts"><legend class="vh">Font</legend><div id="fonts"></div></fieldset>
@@ -120,15 +128,15 @@
 </section>
 
 <section class="page" id="v-many" hidden aria-labelledby="h-many">
-<h1 id="h-many" tabindex="-1">Make images for many pages</h1>
-<p class="lead">List your pages in a spreadsheet, and get a matching image and meta tags for each one.</p>
+<div class="band"><h1 id="h-many" tabindex="-1">Make images for many pages</h1>
+<p class="lead">List your pages in a spreadsheet, and get a matching image and meta tags for each one.</p></div>
 <section aria-labelledby="h-list"><h2 id="h-list">1. Add your list</h2>
 <p>Paste rows from a spreadsheet, with the column names in the first row. Only <strong>title</strong> is required. A plain list of titles works too.</p>
 <div class="f"><label for="m-text">Your pages</label><textarea id="m-text" rows="8" spellcheck="false" aria-describedby="m-hint"></textarea><p class="hint" id="m-hint"></p></div>
 <div class="row"><button type="button" class="go" id="m-read">Show the images</button><label class="btn" for="m-file">Open a CSV file<input id="m-file" type="file" accept=".csv,.tsv,.txt,text/csv"></label><button type="button" id="m-sample">Download a sample CSV</button></div>
 <p class="err" id="m-err" role="alert"></p></section>
 <section aria-labelledby="h-same"><h2 id="h-same">2. Choose the look</h2>
-<p>The photo and its position come from the image in your <a href="#edit">editor</a>.</p>
+<p>The colors, highlight style and photo come from the image in your <a href="#edit">editor</a>.</p>
 <div class="fields three"><div class="f"><label for="m-layout">Layout</label><select id="m-layout"></select></div><div class="f"><label for="m-scheme">Color</label><select id="m-scheme"></select></div><div class="f"><label for="m-pattern">Background</label><select id="m-pattern"></select></div></div></section>
 <section aria-labelledby="h-zip" id="m-out" hidden><h2 id="h-zip" tabindex="-1">3. Check and download</h2>
 <p id="m-n" role="status"></p>
@@ -138,8 +146,8 @@
 </section>
 
 <section class="page" id="v-saved" hidden aria-labelledby="h-saved">
-<h1 id="h-saved" tabindex="-1">My images</h1>
-<p class="lead">Your work is saved in this browser as you go.</p>
+<div class="band"><h1 id="h-saved" tabindex="-1">My images</h1>
+<p class="lead">Your work is saved in this browser as you go.</p></div>
 <div class="row"><button type="button" class="go" id="new">New image</button><button type="button" id="backup">Download a backup</button><label class="btn" for="restore">Open a backup<input id="restore" type="file" accept=".json,application/json"></label><button type="button" id="wipe">Delete everything</button></div>
 <p class="err" id="saved-err" role="alert"></p>
 <ul id="saved" class="gallery"></ul>

@@ -22,7 +22,9 @@ Don't edit `guide/index.html`, `sitemap.xml`, `404.html` or the marked blocks in
 2. Place its words in `draw` in [`assets/js/card.js`](assets/js/card.js). Use `fit` so that long words shrink before they are cut.
 3. Run `npm test`, which tries the new layout with hard content.
 
-Keep layout ids the same once they are in use, because saved images depend on them.
+To add a background, write a function in [`assets/js/pattern.js`](assets/js/pattern.js) and name it in `PATTERNS`. Use `roll` and `pick` for anything random, so that a saved image always looks the same.
+
+Keep layout and background ids the same once they are in use, because saved images depend on them.
 
 ## Accessibility
 

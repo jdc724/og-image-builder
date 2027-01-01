@@ -1,6 +1,6 @@
 // The pages: editor, brand, many pages and saved images.
-import { H, W, colorsOf, draw, fontOf, layoutOf } from './card.js';
-import { contrast, readHex } from './color.js';
+import { H, W, colorsOf, draw, fontOf, layoutOf, swatch } from './card.js';
+import { contrast, mix, readHex } from './color.js';
 import {
   BRAND,
   COLUMNS,
@@ -10,10 +10,13 @@ import {
   FIELD_NAMES,
   FONTS,
   LAYOUTS,
+  MARKS,
   PALETTES,
   PATTERNS,
   SCHEMES,
+  TONES,
 } from './data.js';
+import { pattern } from './pattern.js';
 import { readPages, toCsv, zip } from './batch.js';
 import { check, esc, isUrl, metaTags, pageOf, slug } from './share.js';
 import * as store from './store.js';
@@ -144,10 +147,23 @@ const radios = (name, items, render) =>
     .join('');
 $('layouts').innerHTML = LAYOUTS.map(
   (l) =>
-    `<label><input type="radio" name="layout" value="${l.id}"><canvas width="360" height="189" aria-hidden="true"></canvas><b>${l.name}</b><small>${l.use}</small></label>`,
+    `<label><input type="radio" name="layout" value="${l.id}"><canvas width="360" height="189" aria-hidden="true"></canvas><b>${l.name}</b></label>`,
 ).join('');
 $('schemes').innerHTML = radios('scheme', SCHEMES, (id) => `<i data-scheme="${id}"></i>`);
-$('patterns').innerHTML = radios('pattern', PATTERNS);
+$('patterns').innerHTML = radios(
+  'pattern',
+  PATTERNS,
+  () => '<canvas width="144" height="144" aria-hidden="true"></canvas>',
+);
+$('marks').innerHTML = radios('markStyle', MARKS);
+$('tones').innerHTML = radios('tone', TONES);
+const CHOICES = {
+  layout: 'layouts',
+  scheme: 'schemes',
+  pattern: 'patterns',
+  markStyle: 'marks',
+  tone: 'tones',
+};
 
 const inputs = {
   'f-alt': 'alt',
@@ -160,6 +176,7 @@ const inputs = {
   'f-y': 'y',
   'f-zoom': 'zoom',
   'f-shade': 'shade',
+  'f-mark': 'mark',
 };
 let extension = 'png';
 
@@ -173,7 +190,7 @@ function showFields() {
       const common = `id="f-${f}" data-field="${f}"${max ? ` maxlength="${f === 'title' && layout.id === 'quote' ? 220 : max}"` : ''}${hint ? ` aria-describedby="h-${f}"` : ''}`;
       return `<div class="f"><label for="f-${f}">${name}</label>${
         long
-          ? `<textarea ${common} rows="2">${esc(design[f])}</textarea>`
+          ? `<textarea ${common} rows="${FIELDS[f].lines ? 4 : 2}">${esc(design[f])}</textarea>`
           : `<input ${common} type="${type}" autocomplete="off" value="${esc(design[f])}">`
       }${hint ? `<p class="hint" id="h-${f}">${hint}</p>` : ''}</div>`;
     })
@@ -181,7 +198,7 @@ function showFields() {
 }
 function showControls() {
   const layout = layoutOf(design);
-  for (const name of ['layout', 'scheme', 'pattern'])
+  for (const name of Object.keys(CHOICES))
     for (const r of document.querySelectorAll(`input[name=${name}]`)) r.checked = r.value === design[name];
   $('photo').hidden = !layout.photo && !layout.portrait;
   $('h-photo').textContent = layout.portrait ? 'Portrait (optional)' : 'Photo';
@@ -189,12 +206,71 @@ function showControls() {
   $('photo-off').hidden = !design.photo;
   $('photo-moves').hidden = !layout.photo && !design.photo;
   $('w-shade').hidden = layout.id !== 'cover';
-  $('w-flip').hidden = layout.id !== 'side';
+  $('w-flip').hidden = !['side', 'arch'].includes(layout.id);
+  $('w-tone').hidden = !layout.photo && !design.photo;
+  $('f-blend').checked = design.blend;
+  $('layout-use').textContent = `${layout.name}: ${layout.use.toLowerCase()}.`;
   $('f-flip').checked = design.flip;
-  $('w-pattern').hidden = !layout.room && layout.id !== 'home';
+  $('w-pattern').hidden = !takesPattern(layout);
+  $('remix').hidden = ['none', 'edge'].includes(design.pattern);
+  $('undo').hidden = !past.length;
   for (const [id, key] of Object.entries(inputs)) if (!(design[key] === null)) $(id).value = design[key];
-  const c = ['main', 'light', 'accent'].map((s) => [s, colorsOf(brand, s).bg]);
-  for (const [s, color] of c) document.querySelector(`[data-scheme=${s}]`).style.background = color;
+  for (const [id] of SCHEMES)
+    document.querySelector(`[data-scheme=${id}]`).style.background = colorsOf(brand, id).bg;
+  for (const b of document.querySelectorAll('#quick [data-set]')) {
+    const set = setOf(b.dataset.set);
+    b.setAttribute('aria-pressed', String(Boolean(set) && COLORS.every(([k], i) => set[i] === brand[k])));
+  }
+  showTheme();
+}
+const takesPattern = (layout) => layout.room || ['home', 'panel'].includes(layout.id);
+
+/* ---------- the site wears the brand ---------- */
+/** Steps a color toward another until it passes a test. */
+const until = (color, toward, test) => {
+  let now = color;
+  for (let share = 0.04; share <= 1 && !test(now); share += 0.04) now = mix(color, toward, share);
+  return now;
+};
+let wearing = '';
+function showTheme() {
+  const kind = ['none', 'edge'].includes(design.pattern) ? 'quilt' : design.pattern;
+  const key = [brand.bg, brand.accent, brand.extra, kind, design.seed].join();
+  if (key === wearing) return;
+  wearing = key;
+  // a pale brand lends the page one of its darker colors instead
+  const dark = (least) => (c) => contrast(c, '#ffffff') > least;
+  const base = dark(3.5)(brand.bg) ? brand.bg : ([brand.accent, brand.extra].find(dark(3)) ?? brand.ink);
+  const stage = until(base, '#000000', (c) => contrast(c, '#ffffff') >= 10);
+  const strong = until(base, '#000000', (c) => contrast(c, '#ffffff') >= 6.5);
+  const pale = until(base, '#ffffff', (c) => contrast(c, '#131112') >= 9);
+  // white words sit on this artwork, so every color in it keeps at least 6 to 1 with white
+  const faint = (c, share) => until(mix(stage, c, share), stage, (x) => contrast(x, '#ffffff') >= 6);
+  const tones = {
+    1: faint(brand.bg, 0.55),
+    2: faint('#ffffff', 0.05),
+    3: faint(brand.extra, 0.22),
+    4: faint(brand.accent, 0.1),
+  };
+  tones.a = tones[1];
+  const canvas = canvasOf(W, H);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = stage;
+  ctx.fillRect(0, 0, W, H);
+  pattern(ctx, kind, W, tones, stage, design.seed);
+  const look = {
+    '--stage': stage,
+    '--pop': until(brand.accent, '#ffffff', (c) => contrast(c, stage) >= 7),
+    '--acc': `light-dark(${strong}, ${pale})`,
+    '--art': `url(${canvas.toDataURL('image/png')})`,
+  };
+  for (const [name, value] of Object.entries(look)) document.documentElement.style.setProperty(name, value);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', stage);
+  try {
+    localStorage.setItem('og-image-builder-theme', JSON.stringify(look));
+  } catch {
+    // no room or not allowed: the colors are worked out again next time
+  }
 }
 
 let drawing = 0;
@@ -280,16 +356,26 @@ async function render(d, assets, format = $('f-format').value, scale = Number($(
   const canvas = canvasOf(W * scale, H * scale);
   const report = paint(canvas, d, { assets, measure: true });
   let ext = format;
-  if (format === 'auto') ext = ['side', 'cover'].includes(d.layout) ? 'jpg' : 'png';
+  if (format === 'auto') ext = layoutOf(d).photo ? 'jpg' : 'png';
   return { blob: await toBlob(canvas, ext), ext, report };
 }
 const thumbnails = later(() => {
+  for (const canvas of document.querySelectorAll('#patterns canvas'))
+    swatch(canvas, canvas.previousElementSibling.value, brand, design);
   for (const canvas of document.querySelectorAll('.layouts canvas')) {
     const layout = canvas.previousElementSibling.value;
     const d = { ...design, layout };
     // stand-in words, so that every layout shows its shape
     for (const f of layoutOf(d).fields)
-      if (!d[f]) d[f] = { figure: '1 in 4', date: '2027-03-18', name: 'Name', role: 'Job title' }[f] ?? '';
+      if (!d[f])
+        d[f] =
+          {
+            figure: '1 in 4',
+            date: '2027-03-18',
+            name: 'Name',
+            role: 'Job title',
+            points: 'First step\nSecond step\nThird step',
+          }[f] ?? '';
     paint(canvas, d);
   }
 }, 120);
@@ -323,13 +409,87 @@ $('f-flip').addEventListener('change', () => {
   design.flip = $('f-flip').checked;
   changed();
 });
-for (const name of ['layout', 'scheme', 'pattern'])
-  $(`${name}s`).addEventListener('change', (e) => {
+for (const [name, id] of Object.entries(CHOICES))
+  $(id).addEventListener('change', (e) => {
+    remember();
     design[name] = e.target.value;
     if (name === 'layout') showFields();
-    showControls();
-    changed();
+    restyle();
   });
+$('f-blend').addEventListener('change', () => {
+  remember();
+  design.blend = $('f-blend').checked;
+  restyle();
+});
+
+/* ---------- trying looks, and going back ---------- */
+const LOOK = ['layout', 'scheme', 'pattern', 'seed', 'blend', 'markStyle', 'tone'];
+const past = [];
+function remember() {
+  past.push([LOOK.map((k) => design[k]), COLORS.map(([k]) => brand[k])]);
+  if (past.length > 50) past.shift();
+}
+/** Shows a new look with a wipe from the old one. */
+function restyle() {
+  const ghost = $('ghost');
+  ghost.getContext('2d').drawImage($('card'), 0, 0);
+  showControls();
+  refresh().then(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ghost.hidden = false;
+    ghost
+      .animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], {
+        duration: 420,
+        easing: 'cubic-bezier(.7, 0, .2, 1)',
+      })
+      .finished.catch(() => {})
+      .then(() => (ghost.hidden = true));
+  });
+  keep();
+}
+const any = (list, not) => {
+  const rest = list.filter((x) => x !== not);
+  return rest[Math.floor(Math.random() * rest.length)];
+};
+const newSeed = () => 1 + Math.floor(Math.random() * 1e6);
+const nameIn = (list, id) => list.find(([x]) => x === id)[1].toLowerCase();
+$('shuffle').addEventListener('click', () => {
+  remember();
+  design.scheme = any(
+    SCHEMES.map(([id]) => id),
+    design.scheme,
+  );
+  design.blend = Math.random() < 0.35;
+  design.markStyle = any(MARKS.map(([id]) => id));
+  const plain = !takesPattern(layoutOf(design));
+  if (!plain) {
+    design.pattern = any(
+      PATTERNS.map(([id]) => id).filter((id) => id !== 'none'),
+      design.pattern,
+    );
+    design.seed = newSeed();
+  }
+  restyle();
+  say(
+    `New look: ${nameIn(SCHEMES, design.scheme)} color${plain ? '' : `, ${nameIn(PATTERNS, design.pattern)} background`}.`,
+  );
+});
+$('remix').addEventListener('click', () => {
+  remember();
+  design.seed = newSeed();
+  restyle();
+  say('Background rearranged.');
+});
+$('undo').addEventListener('click', () => {
+  const [look, colors] = past.pop();
+  LOOK.forEach((k, i) => (design[k] = look[i]));
+  COLORS.forEach(([k], i) => (brand[k] = colors[i]));
+  keepBrand();
+  showFields();
+  restyle();
+  if (!past.length) $('shuffle').focus();
+  say('Went back one look.');
+});
 document.querySelectorAll('[data-auto]').forEach((b) =>
   b.addEventListener('click', () => {
     design[b.dataset.auto] = null;
@@ -400,6 +560,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 async function openDesign(d) {
+  past.length = 0;
   design = { ...DESIGN, ...d };
   art.photo = design.photo ? await picture(design.photo).catch(() => null) : null;
   if (!art.photo) design.photo = null;
@@ -418,16 +579,39 @@ const COLORS = [
   ['bg', 'Background'],
   ['ink', 'Text'],
   ['accent', 'Accent'],
+  ['extra', 'Second accent'],
 ];
 $('colors').innerHTML = COLORS.map(
   ([k, name]) =>
     `<div class="f"><label for="c-${k}">${name}</label><div class="color"><input type="color" id="p-${k}" aria-label="${name} color picker"><input id="c-${k}" spellcheck="false" autocomplete="off" aria-describedby="color-err"></div></div>`,
 ).join('');
-$('sets').innerHTML = PALETTES.map(
-  ([name, ...c], i) =>
-    `<li><button type="button" data-set="${i}"><i aria-hidden="true">${c.map((x) => `<span style="background:${x}"></span>`).join('')}</i>${name}</button></li>`,
-).join('');
+const setButton = (id, name, c) =>
+  `<li><button type="button" data-set="${id}" title="${name}"><i aria-hidden="true">${c.map((x) => `<span style="background:${x}"></span>`).join('')}</i><span>${name}</span></button></li>`;
+/** The colors in a set, in the order of COLORS. "mine" is the last set someone made by hand. */
+const setOf = (id) => (id === 'mine' ? brand.mine : PALETTES[id]?.slice(1));
+function showSets() {
+  const html =
+    (brand.mine ? setButton('mine', 'Your colors', brand.mine) : '') +
+    PALETTES.map(([name, ...c], i) => setButton(i, name, c)).join('');
+  if (showSets.html !== html) $('sets').innerHTML = $('quick').innerHTML = showSets.html = html;
+}
+function useSet(id) {
+  const set = setOf(id);
+  if (!set) return false;
+  remember();
+  COLORS.forEach(([k], i) => (brand[k] = set[i]));
+  keepBrand();
+  say(`${id === 'mine' ? 'Your' : PALETTES[id][0]} colors applied.`);
+  return true;
+}
+/** Keeps colors made by hand, so trying a set never loses them. */
+function keepMine() {
+  const now = COLORS.map(([k]) => brand[k]);
+  if (!PALETTES.some((p) => p.slice(1).every((c, i) => c === now[i]))) brand.mine = now;
+  showSets();
+}
 function showBrand() {
+  keepMine();
   $('b-name').value = brand.name;
   $('b-show').checked = brand.showName;
   $('b-tile').checked = brand.tile;
@@ -456,8 +640,9 @@ async function showSamples() {
   $('samples').replaceChildren(
     ...[
       ['main', 'quilt'],
-      ['light', 'arcs'],
-      ['accent', 'bars'],
+      ['light', 'petals'],
+      ['accent', 'hills'],
+      ['extra', 'contours'],
     ].map(([scheme, pattern]) => preview({ ...words, scheme, pattern }, options, 840)),
   );
   const notes = [];
@@ -494,6 +679,7 @@ for (const [id, key] of [
 for (const [k, name] of COLORS) {
   $(`p-${k}`).addEventListener('input', () => {
     brand[k] = $(`c-${k}`).value = $(`p-${k}`).value;
+    keepMine();
     brandChanged();
   });
   $(`c-${k}`).addEventListener('change', () => {
@@ -502,20 +688,21 @@ for (const [k, name] of COLORS) {
     $('color-err').textContent = color ? '' : `${name}: use a color code with 3 or 6 digits, like #0c3a34.`;
     if (!color) return;
     brand[k] = $(`p-${k}`).value = $(`c-${k}`).value = color;
+    keepMine();
     brandChanged();
   });
 }
 $('sets').addEventListener('click', (e) => {
-  const set = PALETTES[e.target.closest('[data-set]')?.dataset.set];
-  if (!set) return;
-  [brand.bg, brand.ink, brand.accent] = set.slice(1);
+  if (!useSet(e.target.closest('[data-set]')?.dataset.set)) return;
   for (const [k] of COLORS) {
     $(`p-${k}`).value = $(`c-${k}`).value = brand[k];
     $(`c-${k}`).removeAttribute('aria-invalid');
   }
   $('color-err').textContent = '';
   brandChanged();
-  say(`${set[0]} colors applied.`);
+});
+$('quick').addEventListener('click', (e) => {
+  if (useSet(e.target.closest('[data-set]')?.dataset.set)) restyle();
 });
 $('fonts').addEventListener('change', (e) => {
   brand.font = e.target.value;
@@ -564,6 +751,8 @@ function cleanBrand(given) {
   if (!given || typeof given !== 'object') throw new Error('This isn’t a brand file from OG Image Builder.');
   const b = only(BRAND, given);
   for (const [k] of COLORS) b[k] = readHex(b[k]) ?? BRAND[k];
+  // brands saved before the second accent keep the blend that was used in its place
+  b.extra = readHex(given.extra ?? '') ?? mix(b.bg, b.accent, 0.5);
   b.logo = PICTURE.test(given.logo) ? given.logo : null;
   if (/^data:[\w/+.-]*;base64,[a-z0-9+/=]+$/i.test(given.customFont)) {
     b.customFont = given.customFont;
@@ -580,6 +769,8 @@ function cleanDesign(given) {
   d.layout = layoutOf(d).id;
   if (!PATTERNS.some(([p]) => p === d.pattern)) d.pattern = 'none';
   if (!SCHEMES.some(([s]) => s === d.scheme)) d.scheme = 'main';
+  if (!MARKS.some(([m]) => m === d.markStyle)) d.markStyle = 'color';
+  if (!TONES.some(([t]) => t === d.tone)) d.tone = 'natural';
   for (const [k, low, high] of [
     ['x', 0, 100],
     ['y', 0, 100],
@@ -624,9 +815,9 @@ $('m-pattern').innerHTML = options(PATTERNS);
 let pages = [];
 
 const manyHint = () => {
-  const layout = LAYOUTS.find((l) => l.id === $('m-layout').value);
+  const layout = layoutOf({ layout: $('m-layout').value });
   $('m-hint').textContent =
-    `Columns for this layout: ${[...layout.fields, 'url', 'file', 'alt'].join(', ')}.`;
+    `Columns for this layout: ${[...layout.fields, 'mark', 'url', 'file', 'alt'].join(', ')}.`;
 };
 function showMany() {
   for (const k of ['layout', 'scheme', 'pattern']) $(`m-${k}`).value = design[k];
@@ -635,8 +826,24 @@ function showMany() {
 }
 const fromRow = (row) => {
   const look = Object.fromEntries(['layout', 'scheme', 'pattern'].map((k) => [k, $(`m-${k}`).value]));
-  const { photo, x, y, zoom, shade, flip, type } = design;
-  return { ...DESIGN, photo, x, y, zoom, shade, flip, type, ...look, ...row, alt: row.alt || null };
+  const { photo, x, y, zoom, shade, flip, type, tone, blend, seed, markStyle } = design;
+  return {
+    ...DESIGN,
+    photo,
+    x,
+    y,
+    zoom,
+    shade,
+    flip,
+    type,
+    tone,
+    blend,
+    seed,
+    markStyle,
+    ...look,
+    ...row,
+    alt: row.alt || null,
+  };
 };
 /** Gives every page a file name that no other page has. */
 function fileNames(ext) {
@@ -657,7 +864,7 @@ async function listPages() {
   const designs = pages.map(fromRow);
   await fontsFor(brand, ...designs.map(wordsOf));
   if (turn !== listing) return;
-  const names = fileNames(['side', 'cover'].includes($('m-layout').value) ? 'jpg' : 'png');
+  const names = fileNames(layoutOf({ layout: $('m-layout').value }).photo ? 'jpg' : 'png');
   let bad = 0;
   const items = [];
   for (const [i, d] of designs.entries()) {
@@ -735,7 +942,7 @@ $('m-zip').addEventListener('click', async () => {
   try {
     const designs = pages.map(fromRow);
     await fontsFor(brand, ...designs.map(wordsOf));
-    const ext = ['side', 'cover'].includes($('m-layout').value) ? 'jpg' : 'png';
+    const ext = layoutOf({ layout: $('m-layout').value }).photo ? 'jpg' : 'png';
     const names = fileNames(ext);
     const files = [];
     const table = [['file', 'title', 'page address', 'image address', 'alt text', 'meta tags']];
@@ -916,7 +1123,7 @@ $('wipe').addEventListener('click', async () => {
 
 /* ---------- moving between pages ---------- */
 const VIEWS = {
-  edit: ['Make a sharing image', () => {}],
+  edit: ['Make links worth opening', () => {}],
   brand: ['Your brand', showBrand],
   many: ['Make images for many pages', showMany],
   saved: ['My images', async () => (await settle(), await showSaved())],
@@ -948,9 +1155,16 @@ $('skip').addEventListener('click', (e) => {
 /* ---------- start ---------- */
 art.sample = await picture(new URL('../img/sample-photo.svg', import.meta.url).href).catch(() => null);
 const savedBrand = await store.get('brand').catch(() => null);
-if (savedBrand) await openBrand({ ...BRAND, ...savedBrand }).catch(() => {});
+if (savedBrand)
+  await openBrand({
+    ...BRAND,
+    ...savedBrand,
+    extra: savedBrand.extra ?? mix(savedBrand.bg, savedBrand.accent, 0.5),
+  }).catch(() => {});
 const current = await store.get('current').catch(() => null);
 const last = current && (await store.get(`image:${current}`).catch(() => null));
 await openDesign(last || fresh(EXAMPLES[0][1]));
+keepMine();
+showControls();
 await go(false);
 document.documentElement.dataset.ready = '';

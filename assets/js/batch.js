@@ -30,6 +30,8 @@ const ALSO = {
   title: ['page title', 'headline', 'quote', 'name of page'],
   label: ['small line', 'category', 'eyebrow', 'section'],
   text: ['description', 'supporting line', 'subtitle', 'summary', 'time and place'],
+  mark: ['highlight', 'words to highlight'],
+  points: ['list', 'items'],
   figure: ['number', 'statistic'],
   name: ['author', 'speaker'],
   role: ['job title'],
@@ -66,7 +68,8 @@ export function readPages(text) {
   const pages = rows.slice(1).map((r) => {
     const page = {};
     heads.forEach((h, i) => {
-      if (h && r[i]) page[h] = h === 'date' ? readDate(r[i]) : r[i];
+      if (h && r[i])
+        page[h] = h === 'date' ? readDate(r[i]) : h === 'points' ? r[i].replace(/\s*[;|]\s*/g, '\n') : r[i];
     });
     return page;
   });
