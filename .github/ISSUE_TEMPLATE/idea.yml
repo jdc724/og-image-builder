@@ -1,0 +1,10 @@
+name: Suggest an idea
+description: A new layout, background or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to make, and what gets in the way now?
+    validations:
+      required: true

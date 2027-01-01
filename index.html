@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- seo:start -->
+<title>OG Image Builder: Free Branded Open Graph Images</title>
+<meta name="description" content="Make branded Open Graph sharing images for one page or hundreds. Get the meta tags and alt text too. Free, private and accessible.">
+<link rel="canonical" href="https://jdc724.github.io/og-image-builder/">
+<meta name="theme-color" content="#471826">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OG Image Builder">
+<meta property="og:title" content="OG Image Builder: Free Branded Open Graph Images">
+<meta property="og:description" content="Make branded Open Graph sharing images for one page or hundreds. Get the meta tags and alt text too. Free, private and accessible.">
+<meta property="og:url" content="https://jdc724.github.io/og-image-builder/">
+<meta property="og:image" content="https://jdc724.github.io/og-image-builder/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OG Image Builder. Branded sharing images for every page on your website.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OG Image Builder","url":"https://jdc724.github.io/og-image-builder/","inLanguage":"en"},{"@type":"WebApplication","name":"OG Image Builder","url":"https://jdc724.github.io/og-image-builder/","description":"Make branded Open Graph sharing images for one page or hundreds. Get the meta tags and alt text too. Free, private and accessible.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://jdc724.github.io/og-image-builder/assets/img/social-card.png","dateModified":"2027-01-01"}]}</script>
+<!-- seo:end -->
+<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to main content</a>
+<header>
+<a class="brand" href="./">OG Image Builder</a>
+<nav aria-label="Main"><ul>
+<li><a href="#edit">Editor</a></li><li><a href="#brand">Brand</a></li><li><a href="#many">Many pages</a></li><li><a href="#saved">My images</a></li><li><a href="guide/">Guide</a></li>
+</ul></nav>
+</header>
+<main id="main" tabindex="-1">
+<noscript><p class="page">This tool draws images in your browser, so it needs JavaScript. The <a href="guide/">guide</a> works without it.</p></noscript>
+
+<section id="v-edit" aria-labelledby="h-edit" hidden>
+<div class="stage">
+<h1 id="h-edit" tabindex="-1">Make a sharing image</h1>
+<div class="frame"><canvas id="card" width="1200" height="630" role="img" aria-label="Your image"></canvas></div>
+<fieldset class="layouts"><legend>Layout</legend><div id="layouts"></div></fieldset>
+</div>
+<div class="panel">
+<section aria-labelledby="h-words"><h2 id="h-words">Words</h2><div id="fields" class="fields"></div></section>
+
+<section aria-labelledby="h-photo" id="photo" hidden><h2 id="h-photo">Photo</h2>
+<div class="row"><label class="btn" for="f-photo"><span id="photo-pick">Choose a photo</span><input id="f-photo" type="file" accept="image/*"></label>
+<button type="button" id="photo-off" hidden>Remove photo</button></div>
+<p class="err" id="photo-err" role="alert"></p>
+<div class="fields two" id="photo-moves">
+<div class="f" id="w-x"><label for="f-x">Move left or right</label><input id="f-x" type="range" min="0" max="100"></div>
+<div class="f" id="w-y"><label for="f-y">Move up or down</label><input id="f-y" type="range" min="0" max="100"></div>
+<div class="f"><label for="f-zoom">Zoom</label><input id="f-zoom" type="range" min="100" max="300" step="5"></div>
+<div class="f" id="w-shade"><label for="f-shade">Shade behind the words</label><input id="f-shade" type="range" min="0" max="100"></div>
+</div>
+<label class="tick" id="w-flip"><input id="f-flip" type="checkbox"> Put the photo on the left</label>
+</section>
+
+<section aria-labelledby="h-look"><h2 id="h-look">Look</h2>
+<fieldset class="chips"><legend>Color</legend><div id="schemes"></div></fieldset>
+<fieldset class="chips" id="w-pattern"><legend>Background</legend><div id="patterns"></div></fieldset>
+<p class="mut">Colors, logo and font come from your <a href="#brand">brand</a>.</p></section>
+
+<section aria-labelledby="h-page"><h2 id="h-page">Page details</h2>
+<div class="fields">
+<div class="f"><label for="f-alt">Alt text</label><textarea id="f-alt" rows="3" aria-describedby="alt-hint"></textarea><p class="hint" id="alt-hint">Describes the image for people who can’t see it. It starts as the words in the image.</p><button type="button" class="link" data-auto="alt" hidden>Use the words in the image</button></div>
+<div class="f"><label for="f-url">Page address</label><input id="f-url" type="url" inputmode="url" autocomplete="off" aria-describedby="url-hint"><p class="hint" id="url-hint">For example, https://example.org/quit-smoking</p></div>
+</div>
+<details><summary>More page details</summary><div class="fields">
+<div class="f"><label for="f-page-title">Title shown under the image</label><input id="f-page-title" autocomplete="off"><button type="button" class="link" data-auto="pageTitle" hidden>Use the title in the image</button></div>
+<div class="f"><label for="f-page-text">Description</label><textarea id="f-page-text" rows="2"></textarea><button type="button" class="link" data-auto="pageText" hidden>Use the supporting line</button></div>
+<div class="f"><label for="f-image-url">Image address</label><input id="f-image-url" type="url" inputmode="url" autocomplete="off" aria-describedby="image-hint"><p class="hint" id="image-hint">Where the image will be on your website after you upload it.</p><button type="button" class="link" data-auto="imageUrl" hidden>Use the suggested address</button></div>
+<div class="f"><label for="f-type">Kind of page</label><select id="f-type"><option value="website">Website page</option><option value="article">Article</option></select></div>
+</div></details></section>
+
+<section aria-labelledby="h-check"><h2 id="h-check">Check</h2><p id="check-n" role="status"></p><ul id="checks" class="checks"></ul></section>
+
+<section aria-labelledby="h-get"><h2 id="h-get">Download</h2>
+<div class="fields two">
+<div class="f"><label for="f-format">File type</label><select id="f-format"><option value="auto">Best for this image</option><option value="png">PNG</option><option value="jpg">JPEG</option></select></div>
+<div class="f"><label for="f-size">Size</label><select id="f-size"><option value="1">Standard, 1200 × 630</option><option value="2">Double, 2400 × 1260</option></select></div>
+</div>
+<div class="row"><button type="button" class="go" id="get">Download image</button><span id="file-info" class="mut"></span></div>
+<h3 id="h-tags">Meta tags</h3>
+<p>Upload the image to your website, then put these lines in the page’s <code>&lt;head&gt;</code>. <a href="guide/#add">How to add them</a></p>
+<pre id="tags" tabindex="0" role="region" aria-labelledby="h-tags"></pre>
+<button type="button" id="copy">Copy meta tags</button>
+</section>
+
+<section aria-labelledby="h-shared"><h2 id="h-shared">When someone shares it</h2>
+<p class="mut">Every app has its own design. These show the two common shapes. Small previews often cut off the sides.</p>
+<div class="shared" aria-hidden="true">
+<div class="post"><canvas id="s-large" width="1000" height="500"></canvas><p class="domain"></p><p class="t"></p></div>
+<div class="chat"><canvas id="s-small" width="240" height="240"></canvas><div><p class="t"></p><p class="domain"></p></div></div>
+</div></section>
+</div>
+</section>
+
+<section class="page" id="v-brand" hidden aria-labelledby="h-brand">
+<h1 id="h-brand" tabindex="-1">Your brand</h1>
+<p class="lead">Set this once. Every image you make here uses it.</p>
+<div class="brand-grid"><div>
+<section aria-labelledby="h-id"><h2 id="h-id">Name and logo</h2><div class="fields">
+<div class="f"><label for="b-name">Organization or website name</label><input id="b-name" maxlength="80" autocomplete="organization"></div></div>
+<div class="row"><label class="btn" for="b-logo"><span id="logo-pick">Choose a logo</span><input id="b-logo" type="file" accept="image/*"></label><button type="button" id="logo-off" hidden>Remove logo</button></div>
+<p class="err" id="logo-err" role="alert"></p>
+<div id="logo-options" hidden><label class="tick"><input type="checkbox" id="b-show"> Show the name beside the logo</label><label class="tick"><input type="checkbox" id="b-tile"> Put the logo on a white tile</label></div></section>
+<section aria-labelledby="h-colors"><h2 id="h-colors">Colors</h2>
+<div class="three" id="colors"></div><p class="err" id="color-err" role="alert"></p>
+<p id="color-note"></p>
+<h3 id="h-sets">Or start from a set</h3><ul class="sets" id="sets" aria-labelledby="h-sets"></ul></section>
+<section aria-labelledby="h-font"><h2 id="h-font">Font</h2><fieldset class="fonts"><legend class="vh">Font</legend><div id="fonts"></div></fieldset>
+<div class="row"><label class="btn" for="b-font"><span id="font-pick">Use your own font file</span><input id="b-font" type="file" accept=".woff2,.woff,.ttf,.otf"></label></div>
+<p class="hint">Check that your font’s license allows this use. The file stays in this browser.</p><p class="err" id="font-err" role="alert"></p></section>
+<section aria-labelledby="h-share"><h2 id="h-share">Share with coworkers</h2><p>A brand file holds the name, logo, colors and font, so everyone’s images match.</p>
+<div class="row"><button type="button" id="brand-save">Download brand file</button><label class="btn" for="brand-open">Open a brand file<input id="brand-open" type="file" accept=".json,application/json"></label></div><p class="err" id="brand-err" role="alert"></p></section>
+</div><div class="samples" id="samples"></div></div>
+</section>
+
+<section class="page" id="v-many" hidden aria-labelledby="h-many">
+<h1 id="h-many" tabindex="-1">Make images for many pages</h1>
+<p class="lead">List your pages in a spreadsheet, and get a matching image and meta tags for each one.</p>
+<section aria-labelledby="h-list"><h2 id="h-list">1. Add your list</h2>
+<p>Paste rows from a spreadsheet, with the column names in the first row. Only <strong>title</strong> is required. A plain list of titles works too.</p>
+<div class="f"><label for="m-text">Your pages</label><textarea id="m-text" rows="8" spellcheck="false" aria-describedby="m-hint"></textarea><p class="hint" id="m-hint"></p></div>
+<div class="row"><button type="button" class="go" id="m-read">Show the images</button><label class="btn" for="m-file">Open a CSV file<input id="m-file" type="file" accept=".csv,.tsv,.txt,text/csv"></label><button type="button" id="m-sample">Download a sample CSV</button></div>
+<p class="err" id="m-err" role="alert"></p></section>
+<section aria-labelledby="h-same"><h2 id="h-same">2. Choose the look</h2>
+<p>The photo and its position come from the image in your <a href="#edit">editor</a>.</p>
+<div class="fields three"><div class="f"><label for="m-layout">Layout</label><select id="m-layout"></select></div><div class="f"><label for="m-scheme">Color</label><select id="m-scheme"></select></div><div class="f"><label for="m-pattern">Background</label><select id="m-pattern"></select></div></div></section>
+<section aria-labelledby="h-zip" id="m-out" hidden><h2 id="h-zip" tabindex="-1">3. Check and download</h2>
+<p id="m-n" role="status"></p>
+<div class="fields two"><div class="f"><label for="m-folder">Image folder on your website</label><input id="m-folder" type="url" inputmode="url" autocomplete="off" aria-describedby="folder-hint"><p class="hint" id="folder-hint">For example, https://example.org/images/. Used in the meta tags.</p></div></div>
+<div class="row"><button type="button" class="go" id="m-zip">Download all</button><progress id="m-bar" max="1" value="0" aria-label="Making images" hidden></progress></div>
+<ul id="m-list" class="gallery"></ul></section>
+</section>
+
+<section class="page" id="v-saved" hidden aria-labelledby="h-saved">
+<h1 id="h-saved" tabindex="-1">My images</h1>
+<p class="lead">Your work is saved in this browser as you go.</p>
+<div class="row"><button type="button" class="go" id="new">New image</button><button type="button" id="backup">Download a backup</button><label class="btn" for="restore">Open a backup<input id="restore" type="file" accept=".json,application/json"></label><button type="button" id="wipe">Delete everything</button></div>
+<p class="err" id="saved-err" role="alert"></p>
+<ul id="saved" class="gallery"></ul>
+<h2 id="h-ex">Start from an example</h2><p>The people, places and numbers are invented.</p>
+<ul id="examples" class="gallery" aria-labelledby="h-ex"></ul>
+</section>
+</main>
+<!-- footer:start -->
+<footer>
+<p>Your images, logo and brand stay in this browser. Nothing is sent anywhere.</p>
+<p>The images you make are yours, with no credit needed. The people, places and numbers in the examples are invented.</p>
+<p>Updated <time datetime="2027-01-01">January 1, 2027</time>.</p>
+<nav aria-label="Footer"><ul><li><a href="./">Editor</a></li><li><a href="guide/">Guide</a></li><li><a href="https://github.com/jdc724/og-image-builder">Source code on GitHub</a></li><li><a href="https://github.com/jdc724/og-image-builder/issues/new/choose">Report a problem</a></li></ul></nav>
+</footer>
+<aside class="connect" id="connect" aria-label="Connect with John Corbin" hidden>
+<img src="assets/img/john-corbin.jpg" alt="John Corbin" width="72" height="72">
+<div><p><strong>The most underrated skill in public health is networking.</strong></p>
+<p>Connect with me on LinkedIn!</p>
+<a href="https://www.linkedin.com/in/johnathonc" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg>Connect<span class="vh"> with John Corbin on LinkedIn (opens in a new tab)</span></a></div>
+<button type="button" id="connect-close"><span class="vh">Close this message</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg></button>
+</aside>
+<script src="assets/js/connect.js" defer></script>
+<!-- footer:end -->
+<dialog id="ask" aria-labelledby="ask-h"><h2 id="ask-h"></h2><p id="ask-p"></p><div class="row"><button type="button" id="ask-no">Keep</button><button type="button" id="ask-yes" class="go">Delete</button></div></dialog>
+<p id="say" role="status" class="vh"></p>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+name: Report a problem
+description: Something is broken, out of date or hard to use
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Leave out anything confidential.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Accessibility barrier
+        - The image looks wrong
+        - Wrong or outdated information
+        - Something does not work
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device and any assistive technology
+      placeholder: Edge on Windows with NVDA
