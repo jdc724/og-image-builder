@@ -67,6 +67,7 @@ try {
       await page.locator('#connect').boundingBox(),
       await page.locator('#connect-close').boundingBox(),
     ];
+    assert.ok(card.y > 0 && card.y + card.height <= 900, `the invitation floats in view at ${width}px`);
     assert.ok(
       close.x >= card.x &&
         close.y >= card.y &&

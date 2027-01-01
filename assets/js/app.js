@@ -932,9 +932,6 @@ async function go(focus = true) {
     if (v === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  // here the invitation sits in the page instead of floating over the controls
-  document.body.classList.toggle('editing', view === 'edit');
-  dispatchEvent(new Event('resize'));
   document.title = view === 'edit' ? home : `${VIEWS[view][0]} | OG Image Builder`;
   if (focus) {
     scrollTo(0, 0);
