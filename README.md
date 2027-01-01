@@ -5,6 +5,8 @@
 
 Generate branded Open Graph sharing images, the pictures people see when someone shares a link to your page.
 
+**[Open the image builder](https://jdc724.github.io/og-image-builder/)** or read the [guide](https://jdc724.github.io/og-image-builder/guide/).
+
 ![The editor. A sharing image about quitting smoking is above eight layouts to choose from, with fields for its words beside it.](assets/img/screenshot-editor.png)
 
 ## What it does
