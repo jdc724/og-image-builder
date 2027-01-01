@@ -826,13 +826,15 @@ dialog h2 {
   background: var(--soft);
 }
 body.editing .connect {
-  position: static;
+  position: relative;
+  inset: auto;
   margin: 0 clamp(16px, 2.5vw, 32px) 32px;
 }
 /* short screens and high zoom: sit in the page instead of covering it */
 @media (max-height: 480px) {
   .connect {
-    position: static;
+    position: relative;
+    inset: auto;
     margin: 0 16px 24px;
   }
 }

@@ -61,6 +61,21 @@ try {
 
   /* the invitation */
   assert.ok(await page.isVisible('#connect'), 'the invitation shows on a first visit');
+  for (const width of [1300, 360]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [card, close] = [
+      await page.locator('#connect').boundingBox(),
+      await page.locator('#connect-close').boundingBox(),
+    ];
+    assert.ok(
+      close.x >= card.x &&
+        close.y >= card.y &&
+        close.x + close.width <= card.x + card.width &&
+        close.y + close.height <= card.y + card.height,
+      `the close button is inside the invitation at ${width}px`,
+    );
+  }
+  await page.setViewportSize({ width: 1300, height: 900 });
   await page.focus('#connect-close');
   await page.keyboard.press('Enter');
   assert.ok(await page.isHidden('#connect'), 'the invitation closes from the keyboard');
